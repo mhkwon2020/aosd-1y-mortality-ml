@@ -1,0 +1,20 @@
+# Individual-level or server-exported data must never be committed
+*.csv
+*.xlsx
+*.xls
+*.rds
+*.RData
+*.sas7bdat
+data/
+# Generated outputs
+wf_comparison_out/
+coef_review_out/
+figures/
+*.png
+*.pdf
+# R / Python artefacts
+.Rhistory
+.Rproj.user/
+__pycache__/
+*.pyc
+reporting_out/

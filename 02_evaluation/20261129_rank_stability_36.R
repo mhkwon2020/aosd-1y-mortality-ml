@@ -8,7 +8,7 @@
 # workflows are removed, so that ranks refer to the 36 compared workflows.
 #
 # Output : wf_comparison_out/T3b_rank_stability_36.csv
-#          (Supplementary Fig. 1; Supplementary Table 13, last column)
+#          (Supplementary Fig. 1; Supplementary Table 14, last column)
 #   lo, med, hi : 2.5th, 50th and 97.5th percentiles of the rank (1 = best)
 #   pct1        : percentage of replicates in which the workflow ranked first
 #
@@ -30,5 +30,5 @@ T3b <- rbindlist(lapply(c("ROC", "PR", "IPA_rc"), function(m) {
 }))
 fwrite(T3b, "wf_comparison_out/T3b_rank_stability_36.csv")
 
-# workflows ranked first in at least one replicate (Supplementary Table 13)
+# workflows ranked first in at least one replicate (Supplementary Table 14)
 print(T3b[, .(n_ever_rank1 = sum(pct1 > 0)), by = metric])

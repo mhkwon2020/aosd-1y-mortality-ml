@@ -55,8 +55,11 @@ Run the scripts from one working directory that contains the input files, in thi
 | 1 | `20261126_workflow_comparison_bootstrap.R` | `all_test_pred.csv` | T0-T7, `bootstrap_draws.rds`, F1-F5 | Paired outcome-stratified bootstrap (2,000 replicates), out-of-fold logistic recalibration re-estimated in every replicate, DeLong test, rank stability, fold-assignment sensitivity, calibration-failure decomposition, decision and PPV curves |
 | 2 | `20261127_canonical_tables.R` | outputs of step 1 | T0b, T5b, T8 | T5b: recalibrated point estimates from risks averaged over 200 fold assignments (used in the article); T8: per-workflow table of record with bootstrap 95% confidence intervals |
 | 3 | `20261129_rank_stability_36.R` | `bootstrap_draws.rds` | T3b | Rank intervals among the 36 compared workflows (Supplementary Fig. 1) |
-| 4 | `20261127_coefficient_review.R` | `AOSD_ML_results_20260106.xlsx`, `20260102_res.xlsx`, `coef_ORridge_trans_1_20251203.csv` | C1, C2, F6 | Standardised coefficients and direction consistency (Fig. 4, Supplementary Table 12) |
+| 4 | `20261127_coefficient_review.R` | `AOSD_ML_results_20260106.xlsx`, `20260102_res.xlsx`, `coef_ORridge_trans_1_20251203.csv` | C1, C2, F6 | Standardised coefficients and direction consistency (Fig. 4, Supplementary Table 13) |
 | 5 | `20261129_tuning_criterion_check.R` | `20251210_res.xlsx` | T9 | Effect of the tuning criterion (Supplementary Methods 6) |
+| 6 | `20261201_reporting_set.R` | `all_test_pred.csv`, T8 | `reporting_out/` R1-R3 | Core reporting set (Van Calster et al., Lancet Digit Health 2025): bootstrap 95% CIs for calibration-in-the-large and slope, post hoc prior correction (no validation-set outcomes), calibration curves with bootstrap bands (logistic and loess), predicted risk by outcome. Replays the bootstrap of step 1 exactly (same seed and call order) and checks it against T8 (Table 2, Fig. 2, Supplementary Tables 8–9, Supplementary Fig. 3) |
+| 7 | `20261201_external_validation_sample_size.R` | `reporting_out/R3_risk_by_outcome.csv` | `reporting_out/R4` | Minimum sample size for a future external validation (Riley et al., Stat Med 2021): pmvalsampsize for O/E and C statistic; calibration slope and standardised net benefit from the observed linear predictor (Supplementary Methods 6) |
+| 8 | `20261201_table2_summary_and_decision.R` | T8, T5b, T2, T7, R1, R3 | T10, T11 | Main-text Table 2 (ranges by algorithm and calibration pattern) and the decision-terms figures of the Discussion (percentage flagged before and after recalibration, deaths captured) |
 
 `all_test_pred.csv` has one row per validation-set patient and workflow (1,448 x 42 rows) with columns `row_test`, `wf_id`, `model`, `recipe`, `ev.ou2` (1 = death within 1 year) and `.pred_1` (predicted probability of death). The bootstrap script takes about 15 minutes on one core.
 
@@ -66,14 +69,15 @@ Run the scripts from one working directory that contains the input files, in thi
 pip install -r 03_figures/requirements.txt
 AOSD_WORKDIR=/path/to/working/directory python 03_figures/make_figures.py
 AOSD_WORKDIR=/path/to/working/directory python 03_figures/make_suppl_figures.py
+AOSD_WORKDIR=/path/to/working/directory python 03_figures/make_figure2_v2.py
 ```
 
-The working directory must contain `all_test_pred.csv` and the outputs of `02_evaluation/`. Figures are written to `<working directory>/figures/` (PDF and PNG). For Fig. 2 and Supplementary Fig. 2, out-of-fold recalibration is recomputed with the same design (10 folds stratified by outcome). The figures use the Liberation Sans font; if it is unavailable, Matplotlib substitutes another sans-serif font.
+The working directory must contain `all_test_pred.csv` and the outputs of `02_evaluation/`. Figures are written to `<working directory>/figures/` (PDF and PNG). For Supplementary Fig. 2, out-of-fold recalibration is recomputed with the same design (10 folds stratified by outcome). Fig. 2 and Supplementary Fig. 3 are drawn afterwards by `make_figure2_v2.py` from `reporting_out/` (step 6), which replaces the Fig. 2 written by `make_figures.py`. The figures use the Liberation Sans font; if it is unavailable, Matplotlib substitutes another sans-serif font.
 
 ## Software
 
 - Model development: R 4.0.5 (Ubuntu 18.04.6) with tidymodels 1.0.0, recipes 1.1.1, themis 1.0.3, glmnet 2.0-16, ranger 0.14.1, kernlab 0.9-27 and xgboost 0.71.2 (`environment/sessionInfo_NHIS_server_R-4.0.5.txt`).
-- Evaluation: R 4.3.3 (Ubuntu 24.04.5) with data.table 1.14.10, ggplot2 3.4.4 and readxl (`environment/sessionInfo_evaluation_R-4.3.3.txt`).
+- Evaluation: R 4.3.3 (Ubuntu 24.04.5) with data.table 1.14.10, ggplot2 3.4.4, readxl and pmvalsampsize 0.1.0 (`environment/sessionInfo_evaluation_R-4.3.3.txt`).
 - Figures: Python 3.13 with the packages in `03_figures/requirements.txt`.
 
 ## Licence

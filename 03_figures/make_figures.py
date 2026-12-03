@@ -44,14 +44,14 @@ for yy in (0.825,0.65,0.47): axA.plot([cx,sx],[yy,yy],lw=0.6,color='#333333'); a
 box(axA,0.03,0.08,0.44,0.12,'Development set (70%)\nn = 3,377\ndeaths 36 (1.07%)\ntuning and fitting',fs=6)
 box(axA,0.53,0.08,0.44,0.12,'Validation set (30%)\nn = 1,448\ndeaths 15 (1.04%)\nall performance estimates',fs=6)
 arrow(axA,cx,0.33,0.25,0.20); arrow(axA,cx,0.33,0.75,0.20)
-axA.text(0.5,0.25,'Random split stratified by outcome',ha='center',fontsize=5.6,style='italic')
+axA.text(0.64,0.27,'Random split,\nstratified by outcome',ha='left',va='center',fontsize=5.6,style='italic',linespacing=1.15)
 # B pipeline
-y=0.88
-box(axB,0.02,y,0.96,0.09,'35 candidate predictors recorded up to 3 months after diagnosis\nDemographics · screening (body mass index, smoking) · comorbidity ·\nhealthcare use · medication coverage · cluster label',fs=5.8)
+y=0.865
+box(axB,0.02,y,0.96,0.115,'35 candidate predictors: claims up to 3 months after the index date\nand the nearest health screening (body mass index, smoking)\nDemographics · comorbidity · healthcare use · medication coverage ·\ncluster label (inputs include information after the prediction time)',fs=5.6)
 box(axB,0.02,0.72,0.46,0.12,'6 preprocessing recipes\n3 medication windows (1 mo, 3 mo, both)\n× 2 scales (original, transformed)\nImputation · dummy coding · SMOTE 1:2 ·\nstandardisation (within resamples)',fs=5.6)
 box(axB,0.52,0.72,0.46,0.12,'7 algorithms\nUnpenalised LR · lasso · ridge ·\nelastic net · random forest ·\nXGBoost · SVM (radial)',fs=5.6)
 box(axB,0.02,0.56,0.96,0.10,'42 workflows (6 × 7) tuned by grid search, 5-fold cross-validation × 5 repeats,\nrefitted on the development set and applied once to the validation set',fs=6,fc='#F4F4F4')
-arrow(axB,0.5,0.88,0.25,0.84); arrow(axB,0.5,0.88,0.75,0.84); arrow(axB,0.25,0.72,0.35,0.66); arrow(axB,0.75,0.72,0.65,0.66)
+arrow(axB,0.5,0.865,0.25,0.84); arrow(axB,0.5,0.865,0.75,0.84); arrow(axB,0.25,0.72,0.35,0.66); arrow(axB,0.75,0.72,0.65,0.66)
 box(axB,0.55,0.42,0.43,0.09,'XGBoost (6 workflows) excluded:\nhyperparameter ranges on the wrong\nscale (Supplementary Table 6)',fs=5.6,fc='#FDEDEC',ec='#A93226')
 box(axB,0.02,0.42,0.48,0.09,'36 workflows compared\n(6 algorithms × 6 recipes)',fc='#EAF2F8',bold=True)
 arrow(axB,0.26,0.56,0.26,0.51); arrow(axB,0.70,0.56,0.76,0.51)
@@ -69,7 +69,8 @@ box(axB,0.02,0.03,0.96,0.10,'Uncertainty: 2,000 paired, outcome-stratified boots
 arrow(axB,0.5,0.18,0.5,0.13)
 save(fig,'Figure1')
 
-# ---------------- Figure 2
+# ---------------- Figure 2 (superseded: the article's Fig. 2 is drawn by make_figure2_v2.py, run afterwards;
+# this block is kept because it also imports Line2D used by Figure 3)
 P=pd.read_csv(W+'all_test_pred.csv',encoding='utf-8-sig')
 reps=[('lasso_basic_3','Global shift: lasso'),('glm_basic_3','Shift with overfitting: unpenalised LR'),('rf_basic_2','Local shift: random forest'),('svm_basic_1','Under-prediction: SVM')]
 cols=['#0072B2','#000000','#E69F00','#CC79A7']
@@ -128,11 +129,11 @@ for ai,col in enumerate(['NB_raw','NB_rc']):
         ax.fill_between(ta.threshold*100,ta.NB_rc_lo,ta.NB_rc_hi,color='#0072B2',alpha=0.18,lw=0)
         ax.plot(ta.threshold*100,ta.NB_rc,color='#0072B2',lw=1.6)
     ax.plot(ta.threshold*100,ta.NB_treat_all,color='#444444',ls='--',lw=0.9)
-    ax.axhline(0,color='#444444',lw=0.9)
+    ax.axhline(0,color='#AAAAAA',lw=1.0,zorder=0)
     ax.set_xscale('log'); ax.set_xlim(0.5,30); ax.set_xticks([0.5,1,2,5,10,30]); ax.set_xticklabels(['0.5','1','2','5','10','30'])
     ax.set_ylim(-12,9); ax.set_xlabel('Risk threshold, %'); ax.set_ylabel('Net benefit per 1,000 patients')
     ax.set_title(['Uncalibrated predictions','Recalibrated predictions'][ai],fontsize=7); panel(ax,'AB'[ai],x=-0.13)
-h=[Line2D([0],[0],color=OK[k],lw=1) for k in OK]+[Line2D([0],[0],color='#0072B2',lw=1.8),Line2D([0],[0],color='#444444',ls='--',lw=0.9),Line2D([0],[0],color='#444444',lw=0.9)]
+h=[Line2D([0],[0],color=OK[k],lw=1) for k in OK]+[Line2D([0],[0],color='#0072B2',lw=1.8),Line2D([0],[0],color='#444444',ls='--',lw=0.9),Line2D([0],[0],color='#AAAAAA',lw=1.0)]
 fig.legend(h,[FAM[k] for k in OK]+['Lasso, 3 mo, original (95% CI band)','Treat all','Treat none'],loc='lower center',ncol=5,fontsize=6,bbox_to_anchor=(0.5,0.0))
 save(fig,'Figure3')
 
@@ -141,9 +142,14 @@ C1=pd.read_csv(W+'coef_review_out/C1_coef_matrix.csv').set_index('term')
 C2=pd.read_csv(W+'coef_review_out/C2_coef_consistency.csv')
 order=C2.term.tolist(); core=set(C2[C2.core].term)
 cols=['ridge_basic_1','ridge_basic_2','ridge_trans_1','ridge_trans_2','glmnet_basic_1','lasso_basic_1','glmnet_trans_3']
-clab=['Ridge\n1+3 mo\nO','Ridge\n1 mo\nO','Ridge\n1+3 mo\nT','Ridge\n1 mo\nT','Elastic net\n1+3 mo\nO','Lasso\n1+3 mo\nO','Lasso†\n3 mo\nT']
+clab=['Ridge\n1+3 mo\nO','Ridge\n1 mo\nO','Ridge\n1+3 mo\nT','Ridge\n1 mo\nT','Elastic net\n1+3 mo\nO','Lasso\n1+3 mo\nO','Elastic net†\n3 mo\nT']
 M=C1.loc[order,cols].values; G=C1.loc[order,'glm_basic_1'].values
-labels=C2.label.tolist()
+LABMAP={'Glucocorticoid, 1 mo':'Glucocorticoids, 1 mo','Glucocorticoid, 3 mo':'Glucocorticoids, 3 mo','csDMARD, 1 mo':'csDMARDs, 1 mo','csDMARD, 3 mo':'csDMARDs, 3 mo',
+ 'bDMARD, 1 mo':'bDMARDs, 1 mo','bDMARD, 3 mo':'bDMARDs, 3 mo','NSAID, 1 mo':'NSAIDs, 1 mo','NSAID, 3 mo':'NSAIDs, 3 mo',
+ 'Immunosuppressant, 1 mo':'Other immunosuppressants, 1 mo','Immunosuppressant, 3 mo':'Other immunosuppressants, 3 mo','CCI score':'Modified CCI score',
+ 'Peptic ulcer':'Peptic ulcer disease','Hemi-/paraplegia':'Hemiplegia/paraplegia','Inpatient admissions, 1st month':'Admissions, 1 mo',
+ 'Outpatient visits, 1st month':'Outpatient visits, 1 mo','Disability':'Registered disability'}  # row labels as in Table 1
+labels=[LABMAP.get(l,l) for l in C2.label]
 fig=plt.figure(figsize=(16.5*CM,15.5*CM))
 ax=fig.add_axes([0.27,0.07,0.56,0.84]); axg=fig.add_axes([0.845,0.07,0.06,0.84])
 from matplotlib.colors import TwoSlopeNorm
@@ -165,12 +171,12 @@ for a,k in [(ax,len(cols)),(axg,1)]:
     a.set_xlim(0,k); a.set_ylim(0,n); a.set_yticks([]); a.tick_params(length=0)
     for s in a.spines.values(): s.set_visible(False)
 ax.set_yticks(np.arange(n)+0.5); ax.set_yticklabels(labels[::-1],fontsize=5.6)
-for t,lab in zip(ax.get_yticklabels(),labels[::-1]):
-    if C2.set_index('label').loc[lab,'term'] in core: t.set_fontweight('bold')
+for t,term in zip(ax.get_yticklabels(),order[::-1]):
+    if term in core: t.set_fontweight('bold')
 ax.xaxis.tick_top(); ax.set_xticks(np.arange(len(cols))+0.5); ax.set_xticklabels(clab,fontsize=5.4)
 axg.xaxis.tick_top(); axg.set_xticks([0.5]); axg.set_xticklabels(['Unpenalised\nLR (ref.)\n1+3 mo O'],fontsize=5.4,color='#555555')
-cax=fig.add_axes([0.40,0.025,0.30,0.012])
+cax=fig.add_axes([0.40,0.030,0.30,0.009])
 sm_=mpl.cm.ScalarMappable(cmap=cmap,norm=mpl.colors.Normalize(-vmax,vmax)); cb=fig.colorbar(sm_,cax=cax,orientation='horizontal')
-cb.set_label('Standardised coefficient (log-odds of death); colour saturates at ±0.30',fontsize=5.6); cb.ax.tick_params(labelsize=5.4)
+cb.set_label('Standardised coefficient (log-odds of death); colour saturates at ±0.30',fontsize=5.6); cb.ax.xaxis.set_label_position('top'); cb.ax.tick_params(labelsize=5.4)
 save(fig,'Figure4')
 print('done')

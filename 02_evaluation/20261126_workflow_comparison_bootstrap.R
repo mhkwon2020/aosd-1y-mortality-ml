@@ -474,7 +474,7 @@ T6[, share_of_gain_by_intercept := fifelse(abs(IPA_full - IPA_raw) < 0.01, NA_re
 T6 <- merge(merge(wf_info, T6, by = "wf_id", sort = FALSE), raw, by = "wf_id", sort = FALSE)
 # Patterns are assigned by algorithm family (and predictor scale for SVM) after
 # inspection of CITL, slope and the distribution of predicted risk
-# (Supplementary Table 8); constant predictors are identified first.
+# (Supplementary Table 9); constant predictors are identified first.
 T6[, pattern := fcase(
   n_unique_pred == 1, "constant predictor",
   model %in% c("glmnet", "lasso", "ridge") | (model == "svm" & grepl("trans", recipe)),

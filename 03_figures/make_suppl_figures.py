@@ -70,7 +70,7 @@ for yi,w in zip(y,order):
     axs[1].plot([r.IPA_rc_lo,r.IPA_rc_hi],[yi,yi],color=c,lw=1); axs[1].plot(T5.loc[w,'IPA_rc'],yi,'o',color=c,ms=3)
 for ax,t in zip(axs,['IPA before recalibration','IPA after recalibration']): ax.axvline(0,color='#666666',lw=0.6,ls='--'); ax.set_title(t,fontsize=7); ax.set_xlabel('Index of prediction accuracy (95% CI)')
 axs[0].set_yticks(y); axs[0].set_yticklabels([lab(w) for w in order],fontsize=5.4)
-famlegend(fig); save(fig,'SupplementaryFig3')
+famlegend(fig); save(fig,'Extra_IPA_before_after_recalibration')  # not in the paper: values are in Supplementary Table 8
 # S4 fold sensitivity
 F=pd.read_csv(W+'wf_comparison_out/T5_recal_fold_sensitivity.csv').set_index('wf_id').loc[order]
 fig,ax=plt.subplots(figsize=(16.5*CM,12*CM)); plt.subplots_adjust(left=0.22,right=0.99,top=0.96,bottom=0.17)
@@ -80,7 +80,7 @@ for yi,w in zip(y,order):
 ax.axvline(0,color='#666666',lw=0.6,ls='--'); ax.set_yticks(y); ax.set_yticklabels([lab(w) for w in order],fontsize=5.4)
 ax.set_xlabel('IPA after recalibration across 200 fold assignments (range)')
 famlegend(fig,extra=([Line2D([0],[0],marker='o',color='#444444',ls='',ms=4),Line2D([0],[0],marker='x',color='#444444',ls='',ms=4)],['Average of 200 assignments','Single assignment (seed 42)']),ncol=4)
-save(fig,'SupplementaryFig4')
+save(fig,'Extra_recalibration_fold_variation')  # not in the paper: values are in Supplementary Table 10B
 # S5 PPV and flagged
 T7=pd.read_csv(W+'wf_comparison_out/T7_decision_curves.csv'); T7=T7[T7.model!='xgb']
 fig,axs=plt.subplots(1,2,figsize=(16.5*CM,7*CM)); plt.subplots_adjust(left=0.08,right=0.99,bottom=0.27,top=0.91,wspace=0.25)
@@ -94,5 +94,5 @@ for ax,(yl,t) in zip(axs,[('Positive predictive value, %','Positive predictive v
     ax.set_xscale('log'); ax.set_xlim(0.5,30); ax.set_xticks([0.5,1,2,5,10,30]); ax.set_xticklabels(['0.5','1','2','5','10','30']); ax.set_xlabel('Risk threshold, %'); ax.set_ylabel(yl); ax.set_title(t,fontsize=7)
 axs[1].set_yscale('log'); axs[0].set_ylim(0,60)
 famlegend(fig)
-save(fig,'SupplementaryFig5')
+save(fig,'SupplementaryFig4')
 print('ok')
